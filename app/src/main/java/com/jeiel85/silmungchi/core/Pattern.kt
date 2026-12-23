@@ -10,7 +10,7 @@ class Pattern(level: Level) {
 
     init {
         val (title, art) = MOTIFS[(level.number - 1) % MOTIFS.size]
-        val shift = (level.number - 1) / MOTIFS.size
+        val shift = level.number - 1
         name = title
         val extra = level.colours - 3
         cells = IntArray(W * W) { i ->
@@ -19,7 +19,7 @@ class Pattern(level: Level) {
             val raw = if (ring >= RING) art[y - RING][x - RING] - '0'
             else if (extra == 0) if ((x + y) % 4 < 2) 1 + ring % 2 else 0
             else 3 + (ring * 2 + (x + y) / 2 % 2) % extra
-            // Later rounds of the same motif come in other colours.
+            // Each piece starts from the next colour, so neighbours in the blanket differ.
             (raw + shift) % level.colours
         }
         byColour = cells.indices.groupBy { cells[it] }.mapValues { (_, v) -> v.sortedByDescending { it / W } }
